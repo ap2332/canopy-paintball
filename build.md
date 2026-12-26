@@ -1,21 +1,26 @@
-# Build / 2.0.0
+# CANOPY Rebirth 3.0.0
 
-Use Blender 5.3, Python 3.13, OpenGL 3.3, and FFmpeg with NVIDIA NVENC. Use a GPU that accepts a 6144-pixel texture. Run these commands in the project folder. Put Blender and FFmpeg on PATH first.
+Open CANOPY_Rebirth.blend in Blender 5.3. Use the camera view at frame 749 to check two damage values. Press Numpad 0 to inspect the meshes. Check the tree at frame 602, K.O. at 837 and YOU WIN at 1658. Select Render > Render Animation to write PNG files. The audio is packed. Use the video editor to extract the sound separately if necessary.
+
+## Rebuild on Windows
+
+Install Python 3.13, Blender 5.3 and FFmpeg. Add them to PATH. In the repository root, run these commands:
 
 ```sh
-python -m pip install numpy scipy moderngl opencv-python-headless
+python -m pip install numpy opencv-python-headless scipy
 python assets.py
-python grove.py
-blender -b --factory-startup -P marker.py
-python movie.py
-blender -b --factory-startup -P rainforest.py
-python sound.py
-ffmpeg -y -i film.mp4 -i field.wav -c:v h264_nvenc -preset p6 -b:v 25M -maxrate 40M -bufsize 50M -c:a aac -b:a 224k -movflags +faststart Canopy.mp4
-blender -b --factory-startup -P timeline.py
+cd Rebirth
+python hd.py
+python blade.py
+python terrain.py
+python mix.py
+blender -b --factory-startup --python-exit-code 1 -P base.py
+blender -b --factory-startup forest.blend --python-exit-code 1 -P build.py -P save.py
+blender -b --factory-startup CANOPY_Rebirth.blend --python-exit-code 1 -P audit.py
+blender -b --factory-startup CANOPY_Rebirth.blend -a
+ffmpeg -framerate 30 -start_number 1 -i frames/%04d.png -i field.wav -c:v libx264 -crf 16 -pix_fmt yuv420p -c:a aac -b:a 256k CANOPY_Rebirth_1080p.mp4
 ```
 
-To change the marker, edit Marker.blend. Render one frame to marker.png. Then start again at `python movie.py`. To check one frame at 10.6 seconds, use `python movie.py 10.6`. Edit `battles` in movie.py to change the shot times. Run sound.py again after each change.
+The main scene uses one view layer. Each label is a mesh. Use an empty frames folder after you change the project. The renderer skips existing frames. The previous renderer in the repository root is for version 2 only.
 
-Open Rainforest.blend to inspect the terrain, plants, rocks, and camera path. Press Numpad 0 to leave the camera view. The file contains the environment and camera, not the final effects. The OpenGL renderer reads the same triangles from grove.npz. It adds wind, shadows, fog, creatures, and the marker. No panorama is used.
-
-[Poly Haven](https://polyhaven.com/) assets (CC0): brown_mud_leaves_01, forest_ground_04, bark_brown_02, mossy_rock, moss_wood, fern_02. The tools have separate licenses.
+[Poly Haven](https://polyhaven.com/) CC0 assets: brown_mud_leaves_01, forest_ground_04, bark_brown_02, mossy_rock, moss_wood, fern_02. The tools have separate licenses.
