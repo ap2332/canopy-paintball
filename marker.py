@@ -3,7 +3,8 @@ from mathutils import Vector as V
 b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene
 s.world=b.data.worlds.new('Rainforest');s.world.use_nodes=True
-n=s.world.node_tree; e=n.nodes.new('ShaderNodeTexEnvironment');e.image=b.data.images.load(os.path.abspath('light.jpg'));e.image.pack();e.image.filepath='//light.jpg';n.links.new(e.outputs[0],n.nodes['Background'].inputs[0]);n.nodes['Background'].inputs[1].default_value=1.7
+s.world.node_tree.nodes["Background"].inputs[0].default_value=(.26,.33,.29,1)
+b.ops.object.light_add(type="AREA",location=(.2,.85,.9));b.context.object.data.energy=6;b.context.object.data.shape="DISK";b.context.object.data.size=.65
 def mat(name,c,m=0,r=.46,bump=.15):
  a=b.data.materials.new(name);a.use_nodes=True;t=a.node_tree;p=t.nodes.get('Principled BSDF');p.inputs[0].default_value=(*c,1);p.inputs['Metallic'].default_value=m;p.inputs['Roughness'].default_value=r
  q=t.nodes.new('ShaderNodeTexNoise');q.inputs['Scale'].default_value=95;u=t.nodes.new('ShaderNodeBump');u.inputs['Distance'].default_value=.00035;u.inputs['Strength'].default_value=bump;t.links.new(q.outputs[0],u.inputs['Height']);t.links.new(u.outputs[0],p.inputs['Normal']);return a

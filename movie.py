@@ -9,7 +9,8 @@ quad=ctx.vertex_array(shader,[])
 def tex(name,i):
  im=cv2.imread(name,-1);im=cv2.cvtColor(im,cv2.COLOR_BGRA2RGBA if i else cv2.COLOR_BGR2RGB);h,w,n=im.shape
  a=ctx.texture((w,h),n,im);a.build_mipmaps();a.filter=gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR;a.use(i);return a
-forest=tex('forest.jpg',0);gun=tex('marker.png',1);shader['gear']=1;shader['layer']=2
+from world import Jungle
+forest=Jungle(ctx,size);gun=tex('marker.png',1);shader['gear']=1;shader['layer']=2
 cube=ctx.program(vertex_shader='''#version 330
 in vec3 pos,col;in vec4 prm;out vec3 color;
 void main(){int f=gl_VertexID/6,i=gl_VertexID%6;
@@ -93,8 +94,11 @@ def frame(t):
  kick=sum(exp(-17*(t-v)) for v in shots if v<=t);aim=sum(smooth((t-a-.32)*1.5)*(1-smooth((t-b)*1.39)) for a,b,*_ in battles);aim=min(1,aim)
  pan=direction(t)-direction(t-.083);yaw=direction(t)+gain*(.014*sin(t*5.4)+.003*sin(t*27)+.02*move*sin(t*6));pitch=.217+gain*(.018*sin(t*3.1)+.004*cos(19*t)+.026*move*sin(12*t)-.082*aim)-kick*.026;roll=gain*(.018*sin(t*3.5)+.026*move*cos(6*t)+.005*sin(t*22))+pan*.39+.016*kick
  bob=.054*move*sin(t*12)+.011*sin(t*5)*gain;ev=.99+.055*sin(t*2)+.2*abs(pan)
+ if not hasattr(frame,"route"):frame.route=[]
+ frame.route.append((t,walk,yaw,pitch,roll,bob))
+ forest.draw(t,walk,yaw,pitch,roll,bob)
  scene.use();scene.clear();ctx.disable(gl.DEPTH_TEST);shader['post']=0
- for k in 't yaw pitch roll walk bob kick aim pan ev'.split():shader[k]=float(locals()[k])
+ for k in 't yaw pitch roll bob kick aim pan ev'.split():shader[k]=float(locals()[k])
  quad.render(vertices=3)
  for i in range(130):
   x=(rand()*2500-yaw*820+t*13)%2500-250;y=(rand()*1400-t*26)%1400-160;dot(x,y,rand()*3*gain,(.86,.89,.74),840)
@@ -136,3 +140,4 @@ else:
   p.stdin.write(frame(i/30))
   if i%60==0:print(i,flush=True)
  p.stdin.close();assert p.wait()==0
+ np.save("route.npy",frame.route)

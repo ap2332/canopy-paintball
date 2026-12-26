@@ -19,10 +19,7 @@ void main(){
  vec3 blue=vec3(.08,.68,1.);vec3 grid=vec3(.009,.019,.042)+vec3(.014,.066,.11)*exp(-abs(d.y)*8.);
  grid+=blue*(1.05*exp(-l*l*.52)+.14*exp(-l*.19))*exp(-dist*.055)*(1.-smoothstep(1.,3.,dist-2.-50.*min(1.,t)*t))*smoothstep(.0,.075,d.y);
  vec2 id=floor(gl_FragCoord.xy/24.);float a=rnd(id);float rad=length(p);float phase=min(t-.83-1.29*rad-.32*a-.35*(.5-p.y),29.33-t-1.63*rad-.51*a);
- float depth=13./(1.+.88*d.y);vec3 ray=normalize(d)*depth-vec3(.06*sin(t*6.)+.052*walk,bob*.56,walk*.76);
- vec2 tc=vec2(.762+atan(ray.x,ray.z)/6.283185,.5+asin(normalize(ray).y)/3.141593);
- vec3 c=texture(wood,tc,.73).rgb; vec2 smear=vec2(pan*.008,kick*.00063);c=(c*2.+texture(wood,tc+smear,.65).rgb+texture(wood,tc-smear,.65).rgb)*.25; c=(c-.36)*1.15+.31;c*=vec3(.84,.99,.89)*ev;c+=vec3(.016,.039,.056);
- float flare=exp(-3.*length(p-vec2(-.46-yaw,-.53+pitch)));c+=vec3(.94,1.,.68)*flare*.43;
+ vec2 smear=vec2(pan*.018,kick*.0008);vec3 c=texture(wood,uv).rgb;c=(c*2.+texture(wood,uv+smear).rgb+texture(wood,uv-smear).rgb)*.25;c=(c-.3)*1.086+.29;c*=ev;
  c=mix(grid,c,smoothstep(0.,.21,phase));c+=blue*exp(-abs(phase)*12.)*(.25+a);
  vec2 strip=vec2(floor(uv.x*290.),floor(uv.y*160.+t*(23.+43.*rnd(vec2(floor(uv.x*290.),0.)))));float b=rnd(strip);
  c+=blue*(b>.85?1.:.0)*exp(-abs(phase)*4.)*smoothstep(.0,.4,29.5-t);
